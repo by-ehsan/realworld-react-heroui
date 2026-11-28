@@ -9,7 +9,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
   const [status, setStatus] = useState<AuthStatus>('loading')
 
   useEffect(() => {
-    const storedSession = readStorage<ISession>(localStorageKey.userSession)
+    const storedSession = readStorage<ISession>(localStorageKey.USER_SESSION)
 
     setSession(storedSession)
     setStatus(storedSession ? 'authenticated' : 'unAuthenticated')
@@ -24,14 +24,14 @@ export function AuthProvider({ children }: PropsWithChildren) {
 
     // TODO: insert Login API
 
-    localStorage.setItem(localStorageKey.userSession, JSON.stringify(''))
+    localStorage.setItem(localStorageKey.USER_SESSION, JSON.stringify(''))
 
     // setSession({ bio: '', email: '', image: '', username: '' })
     setStatus('authenticated')
   }, [])
 
   const logout = useCallback(() => {
-    localStorage.removeItem(localStorageKey.userSession)
+    localStorage.removeItem(localStorageKey.USER_SESSION)
     setSession(null)
     setStatus('unAuthenticated')
   }, [])

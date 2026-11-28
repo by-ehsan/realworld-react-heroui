@@ -1,13 +1,19 @@
+import logoForDarkTheme from '@/assets/images/RealWord-logo-Dark.png'
+import logoForLightTheme from '@/assets/images/RealWord-logo-light.png'
 import { Avatar, Button, Dropdown, Label, Surface } from '@heroui/react'
 import { NavLink } from 'react-router-dom'
+import { useTheme } from '../../features/theme/useTheme'
 
 export const PublicHeader: React.FC = () => {
+  const { theme, toggleTheme } = useTheme()
+
+  const logo = theme === 'dark' ? logoForDarkTheme : logoForLightTheme
   return (
     <header>
       <Surface className="border-b">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
-          <NavLink to="/" className="text-xl font-bold">
-            RealWorld
+          <NavLink to="/" className="text-xl font-bold h-[17.5]">
+            <img src={logo} />
           </NavLink>
 
           <nav className="hidden items-center gap-6 md:flex">
@@ -15,6 +21,15 @@ export const PublicHeader: React.FC = () => {
             <NavLink to="/editor">New Article</NavLink>
             <NavLink to="/settings">Settings</NavLink>
           </nav>
+
+          <Button
+            isIconOnly
+            variant="ghost"
+            onPress={toggleTheme}
+            aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+          >
+            {theme === 'dark' ? '☀️' : '🌙'}
+          </Button>
 
           <Dropdown>
             <Dropdown.Trigger>

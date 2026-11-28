@@ -1,3 +1,4 @@
 export const localStorageKey = {
-  userSession: 'ealWorld-session',
+  USER_SESSION: 'realWorld-session',
+  THEME_KEY: 'theme',
 }
