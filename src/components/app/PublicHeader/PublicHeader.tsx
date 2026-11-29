@@ -6,6 +6,7 @@ import { NavLink } from 'react-router-dom'
 import { useTheme } from '../../../features/theme/useTheme'
 import { CheckInGithub } from './components/CheckinGithub'
 import { UserMenu } from './components/ThemeSwitch/UserMenu'
+import { ThemeSwitch } from './components/ThemeSwitch'
 
 export const PublicHeader: React.FC = () => {
   const { theme } = useTheme()
@@ -38,14 +39,14 @@ export const PublicHeader: React.FC = () => {
             </NavLink>
           </div>
 
-          <div className="flex items-center gap-5">
+          <div className="flex items-center gap-3">
             <nav className="hidden items-center gap-6 md:flex">
               <NavLink to="/">
                 <Typography type="body-sm">My story</Typography>
               </NavLink>
             </nav>
             <CheckInGithub />
-            {/* <ThemeSwitch /> */}
+            <ThemeSwitch />
             <UserMenu />
           </div>
         </div>
