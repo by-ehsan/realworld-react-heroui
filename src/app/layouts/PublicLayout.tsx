@@ -1,5 +1,5 @@
 import { Outlet } from 'react-router-dom'
-import { PublicHeader } from '../../components/app/PublicHeader'
+import { PublicHeader } from '../../components/app/PublicHeader/PublicHeader'
 
 export function PublicLayout() {
   return (
