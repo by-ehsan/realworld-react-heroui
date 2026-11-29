@@ -1,8 +1,20 @@
 import { useCallback, useEffect, useMemo, useState, type PropsWithChildren } from 'react'
 import type { AuthStatus, IAuthContextValue, ISession } from './types'
-import { readStorage } from '../../utility/storage'
+import { readStorage, setStorage } from '../../utility/storage'
 import { localStorageKey } from '../../constant/localStorageKey'
 import { AuthContext } from './AuthContext'
+
+function createDemoSession(username: string, email: string): ISession {
+  return {
+    user: {
+      username,
+      email,
+      bio: null,
+      image: null,
+    },
+    token: 'demo-token',
+  }
+}
 
 export function AuthProvider({ children }: PropsWithChildren) {
   const [session, setSession] = useState<ISession | null>(null)
@@ -22,11 +34,27 @@ export function AuthProvider({ children }: PropsWithChildren) {
       throw new Error('Email and password are required')
     }
 
-    // TODO: insert Login API
+    // TODO: replace this demo session with the login API response.
+    const nextSession = createDemoSession(normalizedEmail.split('@')[0], normalizedEmail)
 
-    localStorage.setItem(localStorageKey.USER_SESSION, JSON.stringify(''))
+    setStorage(localStorageKey.USER_SESSION, nextSession)
+    setSession(nextSession)
+    setStatus('authenticated')
+  }, [])
 
-    // setSession({ bio: '', email: '', image: '', username: '' })
+  const register = useCallback(async (username: string, email: string, password: string) => {
+    const normalizedUsername = username.trim()
+    const normalizedEmail = email.trim().toLowerCase()
+
+    if (!normalizedUsername || !normalizedEmail || !password) {
+      throw new Error('Username, email and password are required')
+    }
+
+    // TODO: replace this demo session with the registration API response.
+    const nextSession = createDemoSession(normalizedUsername, normalizedEmail)
+
+    setStorage(localStorageKey.USER_SESSION, nextSession)
+    setSession(nextSession)
     setStatus('authenticated')
   }, [])
 
@@ -43,9 +71,10 @@ export function AuthProvider({ children }: PropsWithChildren) {
       token: session?.token ?? null,
       isAuthenticated: status === 'authenticated',
       login,
+      register,
       logout,
     }),
-    [login, logout, session, status],
+    [login, logout, register, session, status],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
