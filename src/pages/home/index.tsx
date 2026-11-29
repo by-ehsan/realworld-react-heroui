@@ -1,7 +1,9 @@
+import { HeroSection } from './components/HeroSection'
+
 export const HomePage: React.FC = () => {
   return (
     <>
-      <div>Homepage</div>
+      <HeroSection />
     </>
   )
 }

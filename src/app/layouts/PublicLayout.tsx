@@ -5,7 +5,9 @@ export function PublicLayout() {
   return (
     <>
       <PublicHeader />
-      <Outlet />
+      <main className="pt-4">
+        <Outlet />
+      </main>
       {/* <PublicFooter /> */}
     </>
   )
