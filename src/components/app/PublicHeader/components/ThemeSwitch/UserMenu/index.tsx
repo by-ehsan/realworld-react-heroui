@@ -1,6 +1,6 @@
 import { useAuth } from '@/features/auth/useAuth'
 import { Button, Dropdown, Label, Separator, Spinner } from '@heroui/react'
-import { LogOut, SquarePlus, SquareText, Trash, User } from 'lucide-react'
+import { LogOut, SquarePlus, SquareText, User } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
 
 export const UserMenu: React.FC = () => {

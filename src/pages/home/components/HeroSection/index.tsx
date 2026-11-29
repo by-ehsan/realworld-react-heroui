@@ -30,8 +30,8 @@ export const HeroSection: React.FC = () => {
 
   const activeStory = storyItems[activeStoryIndex]
   return (
-    <section className="container mx-auto px-4">
-      <div className="flex min-h-[calc(200svh-4rem)] flex-col items-center py-26 text-center">
+    <section className="container mx-auto px-4 ">
+      <div className="flex flex-col items-center pt-26 pb-20 text-center ">
         <div className="mx-auto max-w-5xl font-space-grotesk">
           <Typography.Heading
             level={1}
