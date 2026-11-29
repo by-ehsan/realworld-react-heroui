@@ -1,6 +1,6 @@
 import { useAuth } from '@/features/auth/useAuth'
 import { Button, Dropdown, Label, Separator, Spinner } from '@heroui/react'
-import { SquarePlus, SquareText, Trash, User } from 'lucide-react'
+import { LogOut, SquarePlus, SquareText, Trash, User } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
 
 export const UserMenu: React.FC = () => {
@@ -45,7 +45,7 @@ export const UserMenu: React.FC = () => {
             <Separator />
             <Dropdown.Menu onAction={() => logout()}>
               <Dropdown.Item id="new-file" textValue="Logout" variant="danger">
-                <Trash className="size-4 shrink-0 text-danger" />
+                <LogOut className="size-4 shrink-0 text-danger" />
                 <Label>Logout</Label>
               </Dropdown.Item>
             </Dropdown.Menu>
