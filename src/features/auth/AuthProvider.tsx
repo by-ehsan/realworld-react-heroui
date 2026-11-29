@@ -1,20 +1,11 @@
+import { setupInterceptors } from '@/api/interceptor'
+import { AuthServices } from '@/api/services/authServices'
 import { useCallback, useEffect, useMemo, useState, type PropsWithChildren } from 'react'
-import type { AuthStatus, IAuthContextValue, ISession } from './types'
-import { readStorage, setStorage } from '../../utility/storage'
 import { localStorageKey } from '../../constant/localStorageKey'
+import { readStorage, setStorage } from '../../utility/storage'
 import { AuthContext } from './AuthContext'
-
-function createDemoSession(username: string, email: string): ISession {
-  return {
-    user: {
-      username,
-      email,
-      bio: null,
-      image: null,
-    },
-    token: 'demo-token',
-  }
-}
+import type { AuthStatus, IAuthContextValue, ISession } from './types'
+import { toast } from '@heroui/react'
 
 export function AuthProvider({ children }: PropsWithChildren) {
   const [session, setSession] = useState<ISession | null>(null)
@@ -34,12 +25,33 @@ export function AuthProvider({ children }: PropsWithChildren) {
       throw new Error('Email and password are required')
     }
 
-    // TODO: replace this demo session with the login API response.
-    const nextSession = createDemoSession(normalizedEmail.split('@')[0], normalizedEmail)
+    try {
+      const response = await AuthServices.USER_LOGIN({
+        email: normalizedEmail,
+        password,
+      })
 
-    setStorage(localStorageKey.USER_SESSION, nextSession)
-    setSession(nextSession)
-    setStatus('authenticated')
+      const { user } = response.data
+
+      const nextSession: ISession = {
+        user: {
+          username: user.username,
+          email: user.email,
+          bio: user.bio,
+          image: user.image,
+        },
+        token: user.token,
+      }
+
+      setStorage(localStorageKey.USER_SESSION, nextSession)
+      setSession(nextSession)
+      setStatus('authenticated')
+    } catch (error) {
+      toast.danger(
+        error instanceof Error ? error.message : 'Unable to complete login. Please try again.',
+      )
+      throw error
+    }
   }, [])
 
   const register = useCallback(async (username: string, email: string, password: string) => {
@@ -50,12 +62,34 @@ export function AuthProvider({ children }: PropsWithChildren) {
       throw new Error('Username, email and password are required')
     }
 
-    // TODO: replace this demo session with the registration API response.
-    const nextSession = createDemoSession(normalizedUsername, normalizedEmail)
+    try {
+      const response = await AuthServices.USER_REGISTER({
+        username: normalizedUsername,
+        email: normalizedEmail,
+        password,
+      })
 
-    setStorage(localStorageKey.USER_SESSION, nextSession)
-    setSession(nextSession)
-    setStatus('authenticated')
+      const { user } = response.data
+
+      const nextSession: ISession = {
+        user: {
+          username: user.username,
+          email: user.email,
+          bio: user.bio,
+          image: user.image,
+        },
+        token: user.token,
+      }
+
+      setStorage(localStorageKey.USER_SESSION, nextSession)
+      setSession(nextSession)
+      setStatus('authenticated')
+    } catch (error) {
+      toast.danger(
+        error instanceof Error ? error.message : 'Unable to complete login. Please try again.',
+      )
+      throw error
+    }
   }, [])
 
   const logout = useCallback(() => {
@@ -63,6 +97,12 @@ export function AuthProvider({ children }: PropsWithChildren) {
     setSession(null)
     setStatus('unAuthenticated')
   }, [])
+
+  useEffect(() => {
+    return setupInterceptors({
+      onUnauthorized: logout,
+    })
+  }, [logout])
 
   const value = useMemo<IAuthContextValue>(
     () => ({

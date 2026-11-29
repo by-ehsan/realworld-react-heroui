@@ -13,6 +13,7 @@
     "@heroui/react": "^3.2.8",
     "@heroui/styles": "^3.2.8",
     "@tailwindcss/vite": "^4.3.5",
+    "axios": "^1.21.1",
     "framer-motion": "^14.14.0",
     "lucide-react": "^1.84.0",
     "react": "^19.3.1",

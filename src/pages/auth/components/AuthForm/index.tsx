@@ -53,6 +53,7 @@ export function AuthForm({ mode }: AuthPageProps) {
       } else {
         await login(values.email, values.password)
       }
+
       navigate('/')
     } catch (error) {
       if (error instanceof yup.ValidationError) {
@@ -70,8 +71,6 @@ export function AuthForm({ mode }: AuthPageProps) {
         setErrors(nextErrors)
         return
       }
-
-      setSubmitError('Unable to complete this action. Please try again.')
     } finally {
       setIsSubmitting(false)
     }
@@ -116,7 +115,6 @@ export function AuthForm({ mode }: AuthPageProps) {
             className="w-full gap-2"
           >
             <Label>Email</Label>
-            {/* <Input placeholder="you@example.com" autoComplete="email" /> */}
             <InputGroup>
               <InputGroup.Prefix>
                 <Mail className="size-4 text-muted" />
@@ -141,10 +139,7 @@ export function AuthForm({ mode }: AuthPageProps) {
               <InputGroup.Prefix>
                 <Lock className="size-4 text-muted" />
               </InputGroup.Prefix>
-              <InputGroup.Input
-                placeholder="At least 6 characters"
-                // autoComplete={isRegister ? 'new-password' : 'current-password'}
-              />
+              <InputGroup.Input placeholder="At least 6 characters" />
               <InputGroup.Suffix>
                 <Button
                   type="button"
