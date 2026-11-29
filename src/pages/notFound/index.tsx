@@ -1,4 +1,4 @@
-import { FlowButton } from '@/components/ui/flow-button'
+import { Button } from '@heroui/react'
 import { AnimatePresence, motion, type Variants } from 'framer-motion'
 import { useNavigate } from 'react-router-dom'
 
@@ -173,7 +173,7 @@ export function NotFoundPage() {
               },
             }}
           >
-            <FlowButton text="Find shelter" onPress={() => navigate('/')} />
+            <Button onPress={() => navigate('/')}>Back to Home</Button>
           </motion.div>
 
           <motion.div className="mt-12" variants={itemVariants}>
