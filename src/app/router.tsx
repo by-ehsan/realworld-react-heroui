@@ -1,7 +1,9 @@
 import { createBrowserRouter } from 'react-router-dom'
+
 import { RootLayout } from './layouts/RootLayout'
 import { HomePage } from '../pages/home'
 import { PublicLayout } from './layouts/PublicLayout'
+import { NotFoundPage } from '@/pages/notFound'
 
 export const router = createBrowserRouter([
   {
@@ -33,7 +35,7 @@ export const router = createBrowserRouter([
       },
       {
         path: '*',
-        // element: <NotFoundPage />,
+        element: <NotFoundPage />,
       },
     ],
   },
