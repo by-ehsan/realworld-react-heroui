@@ -2,6 +2,7 @@ import { API_ROUTES } from '@/api/api_routes'
 import { axiosClient } from '@/api/client'
 import type { IAxiosResponse } from '@/api/types'
 import type {
+  IArticleActionResponse,
   IArticleDetailsResponse,
   IArticleResponse,
   ICommentsData,
@@ -26,6 +27,12 @@ export const ArticleServices = {
   },
   GET_ARTICLES_DETAILS(slug: string): Promise<IAxiosResponse<IArticleDetailsResponse>> {
     return axiosClient.get<IArticleDetailsResponse>(API_ROUTES.articles.articleDetails(slug))
+  },
+  FAVORITE_ARTICLE(slug: string): Promise<IAxiosResponse<IArticleActionResponse>> {
+    return axiosClient.post<IArticleActionResponse>(API_ROUTES.articles.favoriteArticle(slug))
+  },
+  UNFAVORITE_ARTICLE(slug: string): Promise<IAxiosResponse<IArticleActionResponse>> {
+    return axiosClient.delete<IArticleActionResponse>(API_ROUTES.articles.favoriteArticle(slug))
   },
   GET_POPULAR_TAGS(): Promise<IAxiosResponse<ITagResponse>> {
     return axiosClient.get<ITagResponse>(API_ROUTES.articles.tags)

@@ -4,7 +4,6 @@ import { useAuth } from '@/features/auth/useAuth'
 import { Button, Card, toast, Typography } from '@heroui/react'
 import { UserRoundPlus, UserRoundX } from 'lucide-react'
 import { useState } from 'react'
-import { useParams } from 'react-router-dom'
 
 interface IProps {
   userProfile: IUserProfile
@@ -12,19 +11,18 @@ interface IProps {
 }
 
 export const ProfileHeader: React.FC<IProps> = ({ userProfile, setUserProfile }) => {
-  const { username } = useParams()
   const { user, isAuthenticated } = useAuth()
   const [isFollowPending, setIsFollowPending] = useState(false)
 
   const handleFollowToggle = async () => {
-    if (!username || !userProfile || !isAuthenticated || isFollowPending) return
+    if (!isAuthenticated || isFollowPending) return
 
     setIsFollowPending(true)
 
     try {
       const response = userProfile.following
-        ? await UserServices.UNFOLLOW_USER(username)
-        : await UserServices.FOLLOW_USER(username)
+        ? await UserServices.UNFOLLOW_USER(userProfile.username)
+        : await UserServices.FOLLOW_USER(userProfile.username)
 
       setUserProfile(response.data.profile)
     } catch {

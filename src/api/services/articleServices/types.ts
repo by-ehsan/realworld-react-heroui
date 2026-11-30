@@ -29,6 +29,10 @@ export interface IArticleDetailsResponse {
   article: IArticleDetails
 }
 
+export interface IArticleActionResponse {
+  article: IArticle
+}
+
 export interface ITagResponse {
   tags: string[]
 }

@@ -8,6 +8,7 @@ export const API_ROUTES = {
     root: 'articles',
     tags: 'tags',
     articleDetails: (slug: string) => `articles/${slug}`,
+    favoriteArticle: (slug: string) => `articles/${slug}/favorite`,
     articleComments: (slug: string) => `articles/${slug}/comments`,
   },
   user: {

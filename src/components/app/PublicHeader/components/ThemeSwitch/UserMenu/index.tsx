@@ -33,13 +33,17 @@ export const UserMenu: React.FC = () => {
             <Dropdown.Menu onAction={(key) => console.log(`Selected: ${key}`)}>
               <Dropdown.Item id="new-file" textValue="YourArticle">
                 <SquareText className="size-4 shrink-0 text-muted" />
-                <Label>Your Article</Label>
+                <NavLink to={`/articles`}>
+                  <Label>Global Article</Label>
+                </NavLink>
               </Dropdown.Item>
             </Dropdown.Menu>
             <Dropdown.Menu onAction={(key) => console.log(`Selected: ${key}`)}>
               <Dropdown.Item id="new-file" textValue="Profile">
                 <User className="size-4 shrink-0 text-muted" />
-                <Label>Profile</Label>
+                <NavLink to={`/profiles/${user?.username}`}>
+                  <Label>Profile</Label>
+                </NavLink>
               </Dropdown.Item>
             </Dropdown.Menu>
             <Separator />
