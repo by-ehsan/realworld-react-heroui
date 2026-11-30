@@ -6,8 +6,7 @@ export function RequireAuth() {
   const location = useLocation()
 
   if (status === 'loading') {
-    // TODO: create loading screen
-    // return <LoadingScreen />
+    return null
   }
 
   if (status === 'unAuthenticated') {

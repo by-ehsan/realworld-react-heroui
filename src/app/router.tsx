@@ -9,6 +9,8 @@ import { ArticlePage } from '@/pages/articles'
 import { ArticleDetailsPage } from '@/pages/articles/ArticleDetailsPage'
 import { AuthenticatedLayout } from './layouts/AuthenticatedLayout'
 import { ProfilePage } from '@/pages/profile'
+import { RequireAuth } from './guards/RequireAuth'
+import { SettingsPage } from '@/pages/settings'
 
 export const router = createBrowserRouter([
   {
@@ -27,12 +29,12 @@ export const router = createBrowserRouter([
       { path: 'login', element: <AuthPage mode="login" /> },
       { path: 'register', element: <AuthPage mode="register" /> },
       {
-        // element: <RequireAuth />,
+        element: <RequireAuth />,
         children: [
           {
             element: <AuthenticatedLayout />,
             children: [
-              //   { path: 'settings', element: <SettingsPage /> },
+              { path: 'settings', element: <SettingsPage /> },
               //   { path: 'editor', element: <EditorPage /> },
               //   { path: 'editor/:slug', element: <EditorPage /> },
             ],

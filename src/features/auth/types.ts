@@ -19,5 +19,6 @@ export interface IAuthContextValue {
   isAuthenticated: boolean
   login: (email: string, password: string) => Promise<void>
   register: (username: string, email: string, password: string) => Promise<void>
+  updateUser: (user: TUser) => void
   logout: () => void
 }

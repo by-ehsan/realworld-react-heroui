@@ -1,11 +1,11 @@
 import { setupInterceptors } from '@/api/interceptor'
 import { AuthServices } from '@/api/services/authServices'
+import { toast } from '@heroui/react'
 import { useCallback, useEffect, useMemo, useState, type PropsWithChildren } from 'react'
 import { localStorageKey } from '../../constant/localStorageKey'
 import { readStorage, setStorage } from '../../utility/storage'
 import { AuthContext } from './AuthContext'
-import type { AuthStatus, IAuthContextValue, ISession } from './types'
-import { toast } from '@heroui/react'
+import type { AuthStatus, IAuthContextValue, ISession, TUser } from './types'
 
 export function AuthProvider({ children }: PropsWithChildren) {
   const [session, setSession] = useState<ISession | null>(null)
@@ -98,6 +98,20 @@ export function AuthProvider({ children }: PropsWithChildren) {
     setStatus('unAuthenticated')
   }, [])
 
+  const updateUser = useCallback((nextUser: TUser) => {
+    setSession((currentSession) => {
+      if (!currentSession) return currentSession
+
+      const nextSession: ISession = {
+        ...currentSession,
+        user: nextUser,
+      }
+
+      setStorage(localStorageKey.USER_SESSION, nextSession)
+      return nextSession
+    })
+  }, [])
+
   useEffect(() => {
     return setupInterceptors({
       onUnauthorized: logout,
@@ -112,9 +126,10 @@ export function AuthProvider({ children }: PropsWithChildren) {
       isAuthenticated: status === 'authenticated',
       login,
       register,
+      updateUser,
       logout,
     }),
-    [login, logout, register, session, status],
+    [login, logout, register, session, status, updateUser],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

@@ -4,6 +4,7 @@ import { useAuth } from '@/features/auth/useAuth'
 import { Button, Card, toast, Typography } from '@heroui/react'
 import { UserPen, UserRoundPlus, UserRoundX } from 'lucide-react'
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 
 interface IProps {
   userProfile: IUserProfile
@@ -11,6 +12,7 @@ interface IProps {
 }
 
 export const ProfileHeader: React.FC<IProps> = ({ userProfile, setUserProfile }) => {
+  const navigate = useNavigate()
   const { user, isAuthenticated } = useAuth()
   const [isFollowPending, setIsFollowPending] = useState(false)
 
@@ -71,12 +73,7 @@ export const ProfileHeader: React.FC<IProps> = ({ userProfile, setUserProfile })
           </Button>
         ) : null}
         {user?.username === userProfile.username ? (
-          <Button
-            variant={userProfile.following ? 'danger-soft' : 'primary'}
-            isDisabled={!isAuthenticated}
-            isPending={isFollowPending}
-            onPress={handleFollowToggle}
-          >
+          <Button variant="outline" onPress={() => navigate('/settings')}>
             <UserPen />
             Edit Profile
           </Button>
