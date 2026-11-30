@@ -30,7 +30,7 @@ export function EmptyState({ icon, title, description, action, className = '' }:
         </Typography.Heading>
 
         {description ? (
-          <Typography.Paragraph color="muted" size="sm" className="max-w-sm">
+          <Typography.Paragraph color="muted" size="sm" className="max-w-sm text-center">
             {description}
           </Typography.Paragraph>
         ) : null}

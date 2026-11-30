@@ -6,6 +6,9 @@ import { PublicLayout } from './layouts/PublicLayout'
 import { RootLayout } from './layouts/RootLayout'
 import { NotFoundPage } from '@/pages/notFound'
 import { ArticlePage } from '@/pages/articles'
+import { ArticleDetailsPage } from '@/pages/articles/ArticleDetailsPage'
+import { AuthenticatedLayout } from './layouts/AuthenticatedLayout'
+import { ProfilePage } from '@/pages/profile'
 
 export const router = createBrowserRouter([
   {
@@ -17,8 +20,8 @@ export const router = createBrowserRouter([
         children: [
           { index: true, element: <HomePage /> },
           { path: 'articles', element: <ArticlePage /> },
-          //   { path: 'articles/:slug', element: <ArticlePage /> },
-          //   { path: 'profiles/:username', element: <ProfilePage /> },
+          { path: 'articles/:slug', element: <ArticleDetailsPage /> },
+          { path: 'profiles/:username', element: <ProfilePage /> },
         ],
       },
       { path: 'login', element: <AuthPage mode="login" /> },
@@ -27,7 +30,7 @@ export const router = createBrowserRouter([
         // element: <RequireAuth />,
         children: [
           {
-            // element: <AuthenticatedLayout />,
+            element: <AuthenticatedLayout />,
             children: [
               //   { path: 'settings', element: <SettingsPage /> },
               //   { path: 'editor', element: <EditorPage /> },

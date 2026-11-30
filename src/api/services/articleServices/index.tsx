@@ -1,17 +1,42 @@
 import { API_ROUTES } from '@/api/api_routes'
 import { axiosClient } from '@/api/client'
 import type { IAxiosResponse } from '@/api/types'
-import type { IArticleResponse, ITagResponse } from './types'
+import type {
+  IArticleDetailsResponse,
+  IArticleResponse,
+  ICommentsData,
+  ICommentsPostResponse,
+  ICommentsResponse,
+  ITagResponse,
+} from './types'
 
 export const ArticleServices = {
   GET_ALL_ARTICLES(): Promise<IAxiosResponse<IArticleResponse>> {
     return axiosClient.get<IArticleResponse>(API_ROUTES.articles.root)
   },
+  GET_ARTICLES_BY_AUTHOR(username: string): Promise<IAxiosResponse<IArticleResponse>> {
+    return axiosClient.get<IArticleResponse>(API_ROUTES.articles.root, {
+      params: { author: username },
+    })
+  },
+  GET_ARTICLES_BY_FAVORITE(username: string): Promise<IAxiosResponse<IArticleResponse>> {
+    return axiosClient.get<IArticleResponse>(API_ROUTES.articles.root, {
+      params: { favorited: username },
+    })
+  },
+  GET_ARTICLES_DETAILS(slug: string): Promise<IAxiosResponse<IArticleDetailsResponse>> {
+    return axiosClient.get<IArticleDetailsResponse>(API_ROUTES.articles.articleDetails(slug))
+  },
   GET_POPULAR_TAGS(): Promise<IAxiosResponse<ITagResponse>> {
     return axiosClient.get<ITagResponse>(API_ROUTES.articles.tags)
   },
-
-  //   USER_LOGIN(data: LoginRequest): Promise<IAxiosResponse<AuthResponse>> {
-  //     return axiosClient.post<AuthResponse>(API_ROUTES.auth.login, { user: data })
-  //   },
+  GET_ARTICLE_COMMENTS(slug: string): Promise<IAxiosResponse<ICommentsResponse>> {
+    return axiosClient.get<ICommentsResponse>(API_ROUTES.articles.articleComments(slug))
+  },
+  POST_ARTICLE_COMMENTS(
+    slug: string,
+    data: ICommentsData,
+  ): Promise<IAxiosResponse<ICommentsPostResponse>> {
+    return axiosClient.post<ICommentsPostResponse>(API_ROUTES.articles.articleComments(slug), data)
+  },
 }

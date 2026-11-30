@@ -21,6 +21,34 @@ export interface IArticleResponse {
   articles: IArticle[]
 }
 
+export interface IArticleDetails extends IArticle {
+  body: string
+}
+
+export interface IArticleDetailsResponse {
+  article: IArticleDetails
+}
+
 export interface ITagResponse {
   tags: string[]
+}
+
+export interface IComments {
+  id: number
+  createdAt: string
+  updatedAt: string
+  body: string
+  author: IAuthor
+}
+export interface ICommentsResponse {
+  comments: IComments[]
+}
+
+export interface ICommentsPostResponse {
+  comment: IComments
+}
+export interface ICommentsData {
+  comment: {
+    body: string
+  }
 }

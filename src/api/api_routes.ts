@@ -6,7 +6,16 @@ export const API_ROUTES = {
   },
   articles: {
     root: 'articles',
-    articleDetails: (slug: string) => `articles/${slug}`,
     tags: 'tags',
+    articleDetails: (slug: string) => `articles/${slug}`,
+    articleComments: (slug: string) => `articles/${slug}/comments`,
+  },
+  user: {
+    root: 'user',
+    updateUser: 'user',
+  },
+  profiles: {
+    userProfile: (username: string) => `profiles/${username}`,
+    followUser: (username: string) => `profiles/${username}/follow`,
   },
 }

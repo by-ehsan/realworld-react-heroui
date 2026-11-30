@@ -36,7 +36,7 @@ export const ArticlesList: React.FC<IProps> = ({ articles }) => {
                 <div className="flex flex-col">
                   <span className="text-sm font-medium text-foreground">
                     <NavLink
-                      to={`/profile/${gArticle.author.username}`}
+                      to={`/profiles/${gArticle.author.username}`}
                       className=" hover:text-accent-hover "
                     >
                       {gArticle.author.username}
