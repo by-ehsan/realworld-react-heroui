@@ -5,6 +5,7 @@ import { HomePage } from '../pages/home'
 import { PublicLayout } from './layouts/PublicLayout'
 import { RootLayout } from './layouts/RootLayout'
 import { NotFoundPage } from '@/pages/notFound'
+import { ArticlePage } from '@/pages/articles'
 
 export const router = createBrowserRouter([
   {
@@ -15,6 +16,7 @@ export const router = createBrowserRouter([
         element: <PublicLayout />,
         children: [
           { index: true, element: <HomePage /> },
+          { path: 'articles', element: <ArticlePage /> },
           //   { path: 'articles/:slug', element: <ArticlePage /> },
           //   { path: 'profiles/:username', element: <ProfilePage /> },
         ],

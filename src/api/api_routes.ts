@@ -4,4 +4,9 @@ export const API_ROUTES = {
     register: 'users',
     login: 'users/login',
   },
+  articles: {
+    root: 'articles',
+    articleDetails: (slug: string) => `articles/${slug}`,
+    tags: 'tags',
+  },
 }

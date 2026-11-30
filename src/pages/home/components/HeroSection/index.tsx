@@ -6,6 +6,7 @@ import hintIcon from '@/assets/icons/ic_hint.svg'
 import packIcon from '@/assets/icons/ic_pack.svg'
 import rocketIcon from '@/assets/icons/ic_rocket.svg'
 import atomsIcon from '@/assets/icons/ic_atom.svg'
+import { NavLink } from 'react-router-dom'
 
 const storyItems = [
   { text: 'story', icon: packIcon },
@@ -119,9 +120,11 @@ export const HeroSection: React.FC = () => {
             </Typography.Paragraph>
           </div>
 
-          <Button variant="primary" className="mt-8">
-            Get started
-          </Button>
+          <NavLink to="/articles">
+            <Button variant="primary" className="mt-8">
+              Explore articles
+            </Button>
+          </NavLink>
         </div>
       </div>
     </section>
