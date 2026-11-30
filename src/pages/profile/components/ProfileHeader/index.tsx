@@ -2,7 +2,7 @@ import { UserServices } from '@/api/services/userServises'
 import type { IUserProfile } from '@/api/services/userServises/types'
 import { useAuth } from '@/features/auth/useAuth'
 import { Button, Card, toast, Typography } from '@heroui/react'
-import { UserRoundPlus, UserRoundX } from 'lucide-react'
+import { UserPen, UserRoundPlus, UserRoundX } from 'lucide-react'
 import { useState } from 'react'
 
 interface IProps {
@@ -68,6 +68,17 @@ export const ProfileHeader: React.FC<IProps> = ({ userProfile, setUserProfile })
           >
             {userProfile.following ? <UserRoundX /> : <UserRoundPlus />}
             {userProfile.following ? 'Unfollow' : 'Follow'}
+          </Button>
+        ) : null}
+        {user?.username === userProfile.username ? (
+          <Button
+            variant={userProfile.following ? 'danger-soft' : 'primary'}
+            isDisabled={!isAuthenticated}
+            isPending={isFollowPending}
+            onPress={handleFollowToggle}
+          >
+            <UserPen />
+            Edit Profile
           </Button>
         ) : null}
       </Card.Content>

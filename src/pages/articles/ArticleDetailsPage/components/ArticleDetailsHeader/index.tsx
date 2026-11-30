@@ -5,7 +5,6 @@ import { useAuth } from '@/features/auth/useAuth'
 import { formatDate } from '@/utility/date'
 import { Button, Link, toast, Typography } from '@heroui/react'
 import { Heart, UserRoundPlus, UserRoundX } from 'lucide-react'
-import { Ripple } from 'm3-ripple'
 import { useEffect, useState } from 'react'
 
 interface IProps {
