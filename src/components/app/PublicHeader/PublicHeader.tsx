@@ -1,4 +1,4 @@
-import logoForDarkTheme from '@/assets/images/RealWord-logo-Dark.png'
+import logoForDarkTheme from '@/assets/images/RealWord-logo-dark.png'
 import logoForLightTheme from '@/assets/images/RealWord-logo-light.png'
 import { Surface, Typography } from '@heroui/react'
 import { useEffect, useState } from 'react'
@@ -35,7 +35,11 @@ export const PublicHeader: React.FC = () => {
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 max-md:gap-2 max-md:px-2">
           <div className="flex items-center gap-5 max-md:min-w-0">
             <NavLink to="/" className="md:shrink-0 max-md:min-w-0">
-              <img src={logo} alt="RealWorld" className="block h-16 w-auto object-contain max-md:h-11 max-md:max-w-full max-md:object-left" />
+              <img
+                src={logo}
+                alt="RealWorld"
+                className="block h-16 w-auto object-contain max-md:h-11 max-md:max-w-full max-md:object-left"
+              />
             </NavLink>
           </div>
 
