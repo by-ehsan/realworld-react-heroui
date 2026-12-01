@@ -18,6 +18,8 @@ export const router = createBrowserRouter([
     path: '/',
     element: <RootLayout />,
     children: [
+      { path: 'login', element: <AuthPage mode="login" /> },
+      { path: 'register', element: <AuthPage mode="register" /> },
       {
         element: <PublicLayout />,
         children: [
@@ -27,8 +29,6 @@ export const router = createBrowserRouter([
           { path: 'profiles/:username', element: <ProfilePage /> },
         ],
       },
-      { path: 'login', element: <AuthPage mode="login" /> },
-      { path: 'register', element: <AuthPage mode="register" /> },
       {
         element: <RequireAuth />,
         children: [

@@ -20,8 +20,8 @@ export const UserMenu: React.FC = () => {
       )}
       {status === 'authenticated' && (
         <Dropdown>
-          <Button variant="tertiary" aria-label="Menu">
-            {user?.username}
+          <Button variant="tertiary" aria-label="Menu" className="max-md:max-w-24">
+            <span className="max-md:truncate">{user?.username}</span>
           </Button>
           <Dropdown.Popover>
             <Dropdown.Menu onAction={(key) => console.log(`Selected: ${key}`)}>

@@ -32,16 +32,16 @@ export const HeroSection: React.FC = () => {
   const activeStory = storyItems[activeStoryIndex]
   return (
     <section className="container mx-auto px-4 ">
-      <div className="flex flex-col items-center pt-26 pb-20 text-center ">
+      <div className="flex flex-col items-center pt-14 pb-12 md:pt-26 md:pb-20 text-center ">
         <div className="mx-auto max-w-5xl font-space-grotesk">
           <Typography.Heading
             level={1}
-            className="whitespace-nowrap text-center text-2xl font-bold sm:text-4xl md:text-6xl"
+            className="whitespace-nowrap text-center text-[clamp(1.375rem,6.4vw,1.875rem)] font-bold sm:text-4xl md:text-6xl"
           >
             Write your{' '}
             <span
               aria-live="polite"
-              className="relative inline-flex min-h-[1.2em] w-40 shrink-0 items-center justify-center align-middle text-accent sm:w-50 md:w-60"
+              className="relative inline-flex min-h-[1.2em] w-[4.9em] shrink-0 items-center justify-center align-middle text-accent sm:w-50 md:w-60"
             >
               <span className="inline-flex items-center gap-1 whitespace-nowrap sm:gap-5">
                 <AnimatePresence mode="wait" initial={false}>
@@ -97,7 +97,7 @@ export const HeroSection: React.FC = () => {
                   >
                     <Typography
                       type="body"
-                      className="whitespace-nowrap text-center text-2xl font-bold sm:text-4xl md:text-6xl"
+                      className="whitespace-nowrap text-center text-[clamp(1.375rem,6.4vw,1.875rem)] font-bold sm:text-4xl md:text-6xl"
                     >
                       {activeStory.text}
                     </Typography>
@@ -107,12 +107,12 @@ export const HeroSection: React.FC = () => {
             </span>
           </Typography.Heading>
 
-          <div className="flex items-center mx-auto justify-center mt-6 gap-1 max-w-xl text-center">
-            <Typography.Paragraph size="base" color="muted">
+          <div className="flex items-center mx-auto justify-center mt-6 gap-1 max-md:flex-wrap max-w-xl text-center">
+            <Typography.Paragraph size="base" color="muted" className="max-md:text-center">
               Created With
             </Typography.Paragraph>
-            <img width={24} src={atomsIcon} />
-            <Typography.Paragraph size="base" color="muted">
+            <img width={24} src={atomsIcon} alt="" />
+            <Typography.Paragraph size="base" color="muted" className="max-md:basis-full max-md:text-center">
               Powered by{' '}
               <Link href="https://github.com/gothinkster/realworld">
                 RealWorld OSS Project <Link.Icon />

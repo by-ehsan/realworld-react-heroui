@@ -12,7 +12,7 @@ export const ImpactSection: React.FC = () => {
           <Typography type="body" color="muted">
             Where I've made an impact
           </Typography>
-          <div className="flex items-center gap-18 mt-6">
+          <div className="mt-6 grid w-full grid-cols-2 items-center gap-x-6 gap-y-5 max-md:*:grid max-md:*:h-12 max-md:*:place-items-center max-md:[&_img]:h-auto max-md:[&_img]:w-28 max-md:[&_img]:max-w-full md:flex md:w-auto md:gap-18">
             <div>
               <img src={decimeterLogo} />
             </div>

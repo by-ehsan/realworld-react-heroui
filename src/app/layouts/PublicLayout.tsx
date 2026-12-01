@@ -4,12 +4,14 @@ import { PublicFooter } from '@/components/app/PublicFooter'
 
 export function PublicLayout() {
   return (
-    <>
+    <div className="flex min-h-dvh flex-col">
       <PublicHeader />
-      <main className="pt-4">
+
+      <main className="flex-1">
         <Outlet />
       </main>
+
       <PublicFooter />
-    </>
+    </div>
   )
 }
