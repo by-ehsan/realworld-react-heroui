@@ -27,7 +27,7 @@ export const ArticleDetailsPage: React.FC = () => {
       const response = await ArticleServices.GET_ARTICLES_DETAILS(slug)
       const data = response.data.article
       setArticleDetails(data)
-    } catch (error) {
+    } catch {
       toast.danger('we can not load article yet')
     }
   }
@@ -38,7 +38,7 @@ export const ArticleDetailsPage: React.FC = () => {
       const response = await ArticleServices.GET_ARTICLE_COMMENTS(slug)
       const data = response.data.comments
       setArticleComments(data)
-    } catch (error) {
+    } catch {
       toast.danger('we can not load comments yet')
     }
   }
@@ -86,8 +86,8 @@ export const ArticleDetailsPage: React.FC = () => {
         </Typography.Prose>
       </article>
       <div className=" container mx-auto px-76 flex flex-wrap items-center gap-3 mt-5">
-        {articleDetails?.tagList.map((tag) => (
-          <Chip>
+        {articleDetails?.tagList.map((tag, index) => (
+          <Chip key={index + 1}>
             <Tags size={12} />
             <Chip.Label>{tag}</Chip.Label>
           </Chip>

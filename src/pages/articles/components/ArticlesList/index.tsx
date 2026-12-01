@@ -47,8 +47,8 @@ export const ArticlesList: React.FC<IProps> = ({ articles }) => {
                     {formatDate(gArticle.createdAt)}
                   </span>
                   <span className="flex gap-3 mt-1">
-                    {gArticle.tagList.map((tag) => (
-                      <Chip>
+                    {gArticle.tagList.map((tag, index) => (
+                      <Chip key={index + 1}>
                         <Tags size={12} />
                         <Chip.Label>{tag}</Chip.Label>
                       </Chip>

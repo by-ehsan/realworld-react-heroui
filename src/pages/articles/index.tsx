@@ -25,7 +25,7 @@ export const ArticlePage: React.FC = () => {
       console.log(data)
 
       setGlobalArticle(data)
-    } catch (error) {
+    } catch {
       toast.danger('we can not get global article right now')
     } finally {
       setLoading(false)
@@ -37,7 +37,9 @@ export const ArticlePage: React.FC = () => {
       const response = await ArticleServices.GET_POPULAR_TAGS()
       const data = response.data.tags
       setPopularTag(data)
-    } catch (error) {}
+    } catch {
+      toast.danger('we can not get tags right now')
+    }
   }
 
   useEffect(() => {
@@ -87,8 +89,8 @@ export const ArticlePage: React.FC = () => {
         <div className="min-w-1/4 max-w-1/4">
           <Typography>Popular Tag</Typography>
           <div className="flex flex-wrap items-center gap-3 mt-5">
-            {popularTag.map((tag) => (
-              <Chip>
+            {popularTag.map((tag, index) => (
+              <Chip key={index + 1}>
                 <Tags size={12} />
                 <Chip.Label>{tag}</Chip.Label>
               </Chip>

@@ -101,8 +101,8 @@ export const ArticleEditForm: React.FC<ArticleEditFormProps> = ({
 
           {values.tagList.length > 0 ? (
             <div className="mt-2 flex flex-wrap gap-2">
-              {values.tagList.map((tag) => (
-                <Chip key={tag}>
+              {values.tagList.map((tag, index) => (
+                <Chip key={index + 1}>
                   <Chip.Label>{tag}</Chip.Label>
                   <Button
                     type="button"
