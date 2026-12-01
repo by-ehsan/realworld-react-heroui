@@ -33,6 +33,17 @@ export interface IArticleActionResponse {
   article: IArticle
 }
 
+export interface ICreateArticleData {
+  title: string
+  description: string
+  body: string
+  tagList: string[]
+}
+
+export interface ICreateArticleRequest {
+  article: ICreateArticleData
+}
+
 export interface ITagResponse {
   tags: string[]
 }

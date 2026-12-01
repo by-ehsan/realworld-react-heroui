@@ -11,6 +11,7 @@ import { AuthenticatedLayout } from './layouts/AuthenticatedLayout'
 import { ProfilePage } from '@/pages/profile'
 import { RequireAuth } from './guards/RequireAuth'
 import { SettingsPage } from '@/pages/settings'
+import { EditorPage } from '@/pages/articles/ArticleEditor'
 
 export const router = createBrowserRouter([
   {
@@ -35,7 +36,7 @@ export const router = createBrowserRouter([
             element: <AuthenticatedLayout />,
             children: [
               { path: 'settings', element: <SettingsPage /> },
-              //   { path: 'editor', element: <EditorPage /> },
+              { path: 'editor', element: <EditorPage /> },
               //   { path: 'editor/:slug', element: <EditorPage /> },
             ],
           },

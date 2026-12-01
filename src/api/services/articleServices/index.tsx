@@ -4,6 +4,7 @@ import type { IAxiosResponse } from '@/api/types'
 import type {
   IArticleActionResponse,
   IArticleDetailsResponse,
+  ICreateArticleRequest,
   IArticleResponse,
   ICommentsData,
   ICommentsPostResponse,
@@ -27,6 +28,9 @@ export const ArticleServices = {
   },
   GET_ARTICLES_DETAILS(slug: string): Promise<IAxiosResponse<IArticleDetailsResponse>> {
     return axiosClient.get<IArticleDetailsResponse>(API_ROUTES.articles.articleDetails(slug))
+  },
+  CREATE_ARTICLE(data: ICreateArticleRequest): Promise<IAxiosResponse<IArticleActionResponse>> {
+    return axiosClient.post<IArticleActionResponse>(API_ROUTES.articles.root, data)
   },
   FAVORITE_ARTICLE(slug: string): Promise<IAxiosResponse<IArticleActionResponse>> {
     return axiosClient.post<IArticleActionResponse>(API_ROUTES.articles.favoriteArticle(slug))

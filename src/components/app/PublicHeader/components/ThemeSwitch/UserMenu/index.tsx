@@ -27,7 +27,9 @@ export const UserMenu: React.FC = () => {
             <Dropdown.Menu onAction={(key) => console.log(`Selected: ${key}`)}>
               <Dropdown.Item id="new-file" textValue="NewArticle">
                 <SquarePlus className="size-4 shrink-0 text-muted" />
-                <Label>New Article</Label>
+                <NavLink to="/editor">
+                  <Label>New Article</Label>
+                </NavLink>
               </Dropdown.Item>
             </Dropdown.Menu>
             <Dropdown.Menu onAction={(key) => console.log(`Selected: ${key}`)}>
