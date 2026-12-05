@@ -8,7 +8,7 @@ import { ArticlesList } from '@/pages/articles/components/ArticlesList'
 import { Skeleton, toast } from '@heroui/react'
 import { FileText, Heart, UserRound } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { ProfileHeader } from './components/ProfileHeader'
 import { ProfileSkeleton } from './components/ProfileSkeleton'
 
@@ -19,12 +19,15 @@ const profileTabList = [
 
 export const ProfilePage: React.FC = () => {
   const { username } = useParams()
+  const location = useLocation()
   const navigate = useNavigate()
+  const isFavoritesRoute = location.pathname.endsWith('/favorites')
+  const selectedTab = isFavoritesRoute ? 'likedPosts' : 'myPosts'
+  const profileRoutePrefix = location.pathname.startsWith('/profiles/') ? 'profiles' : 'profile'
 
   const [userProfile, setUserProfile] = useState<IUserProfile>()
   const [userArticles, setUserArticles] = useState<IArticle[]>([])
   const [likedArticles, setLikedArticles] = useState<IArticle[]>([])
-  const [selectedTab, setSelectedTab] = useState('myPosts')
   const [isLoading, setIsLoading] = useState(true)
   const [isLikedPostsLoading, setIsLikedPostsLoading] = useState(false)
 
@@ -76,10 +79,21 @@ export const ProfilePage: React.FC = () => {
   }, [fetchProfilePage])
 
   useEffect(() => {
-    if (selectedTab === 'likedPosts') {
+    if (isFavoritesRoute) {
       void fetchLikedPosts()
     }
-  }, [fetchLikedPosts, selectedTab])
+  }, [fetchLikedPosts, isFavoritesRoute])
+
+  const handleTabChange = (nextTab: string) => {
+    if (!username) return
+
+    const nextPath =
+      nextTab === 'likedPosts'
+        ? `/${profileRoutePrefix}/${username}/favorites`
+        : `/${profileRoutePrefix}/${username}`
+
+    navigate(nextPath)
+  }
 
   if (isLoading) {
     return <ProfileSkeleton />
@@ -104,7 +118,7 @@ export const ProfilePage: React.FC = () => {
       <div className="mt-10">
         <TabKit
           selectedTab={selectedTab}
-          setSelectedTab={setSelectedTab}
+          setSelectedTab={handleTabChange}
           tabList={profileTabList}
           ariaLabel="Profile posts"
         />

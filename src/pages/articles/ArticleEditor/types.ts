@@ -8,6 +8,7 @@ export type EditorErrors = Partial<Record<EditorField, string>>
 export interface ArticleEditFormProps {
   values: EditorFormValues
   errors: EditorErrors
+  isEditing: boolean
   isSubmitting: boolean
   tagInput: string
   onFieldChange: <K extends EditorField>(field: K, value: EditorFormValues[K]) => void

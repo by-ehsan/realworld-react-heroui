@@ -1,102 +1,284 @@
 import { ArticleServices } from '@/api/services/articleServices'
 import type { IArticle } from '@/api/services/articleServices/types'
+import { EmptyState } from '@/components/kit/EmptyState'
 import { TabKit } from '@/components/kit/TabKit'
-import { Chip, toast, Typography } from '@heroui/react'
+import { useAuth } from '@/features/auth/useAuth'
+import { Button, Pagination, toast, Typography } from '@heroui/react'
 import { FileText, Tags } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { ArticlesList } from './components/ArticlesList'
 import { ArticlesLoadingPage } from './components/ArticlesLoadingPage'
 import { articleTabList } from './tabList'
-import { EmptyState } from '@/components/kit/EmptyState'
-import { useNavigate } from 'react-router-dom'
+
+const ARTICLES_LIMIT = 10
+type FeedTab = 'globalFeed' | 'yourFeed'
+type PageItem = number | 'ellipsis'
+
+interface ArticlePaginationProps {
+  page: number
+  totalPages: number
+  articlesCount: number
+  onPageChange: (page: number) => void
+}
+
+function getPageItems(page: number, totalPages: number): PageItem[] {
+  if (totalPages <= 7) {
+    return Array.from({ length: totalPages }, (_, index) => index + 1)
+  }
+
+  const items: PageItem[] = [1]
+
+  if (page > 3) {
+    items.push('ellipsis')
+  }
+
+  const start = Math.max(2, page - 1)
+  const end = Math.min(totalPages - 1, page + 1)
+
+  for (let currentPage = start; currentPage <= end; currentPage += 1) {
+    items.push(currentPage)
+  }
+
+  if (page < totalPages - 2) {
+    items.push('ellipsis')
+  }
+
+  items.push(totalPages)
+  return items
+}
+
+function ArticlePagination({
+  page,
+  totalPages,
+  articlesCount,
+  onPageChange,
+}: ArticlePaginationProps) {
+  if (articlesCount === 0) return null
+
+  const firstArticle = (page - 1) * ARTICLES_LIMIT + 1
+  const lastArticle = Math.min(page * ARTICLES_LIMIT, articlesCount)
+
+  return (
+    <Pagination className="mt-8 flex-col gap-3 sm:flex-row sm:justify-between">
+      <Pagination.Summary>
+        Showing {firstArticle}-{lastArticle} of {articlesCount} articles
+      </Pagination.Summary>
+      {totalPages > 1 ? (
+        <Pagination.Content className="flex-wrap justify-center">
+          <Pagination.Item>
+            <Pagination.Previous
+              isDisabled={page === 1}
+              onPress={() => onPageChange(Math.max(1, page - 1))}
+            >
+              <Pagination.PreviousIcon />
+              <span>Previous</span>
+            </Pagination.Previous>
+          </Pagination.Item>
+          {getPageItems(page, totalPages).map((item, index) =>
+            item === 'ellipsis' ? (
+              <Pagination.Item key={`ellipsis-${index}`}>
+                <Pagination.Ellipsis />
+              </Pagination.Item>
+            ) : (
+              <Pagination.Item key={item}>
+                <Pagination.Link isActive={item === page} onPress={() => onPageChange(item)}>
+                  {item}
+                </Pagination.Link>
+              </Pagination.Item>
+            ),
+          )}
+          <Pagination.Item>
+            <Pagination.Next
+              isDisabled={page === totalPages}
+              onPress={() => onPageChange(Math.min(totalPages, page + 1))}
+            >
+              <span>Next</span>
+              <Pagination.NextIcon />
+            </Pagination.Next>
+          </Pagination.Item>
+        </Pagination.Content>
+      ) : null}
+    </Pagination>
+  )
+}
 
 export const ArticlePage: React.FC = () => {
   const navigate = useNavigate()
-  const [selectedTab, setSelectedTab] = useState('globalFeed')
-  const [globalArticle, setGlobalArticle] = useState<IArticle[]>([])
-  const [popularTag, setPopularTag] = useState<string[]>([])
-  const [loading, setLoading] = useState<boolean>(false)
+  const { isAuthenticated, status } = useAuth()
+  const [selectedTab, setSelectedTab] = useState<FeedTab>('globalFeed')
+  const [selectedTag, setSelectedTag] = useState<string | null>(null)
+  const [articles, setArticles] = useState<IArticle[]>([])
+  const [articlesCount, setArticlesCount] = useState(0)
+  const [popularTags, setPopularTags] = useState<string[]>([])
+  const [page, setPage] = useState(1)
+  const [loading, setLoading] = useState(false)
+  const articleRequestId = useRef(0)
 
-  const getGlobalArticle = async () => {
-    setLoading(true)
-    try {
-      const response = await ArticleServices.GET_ALL_ARTICLES()
-      const data = response.data.articles
-      console.log(data)
+  const getArticles = useCallback(async () => {
+    const requestId = articleRequestId.current + 1
+    articleRequestId.current = requestId
 
-      setGlobalArticle(data)
-    } catch {
-      toast.danger('we can not get global article right now')
-    } finally {
+    if (selectedTab === 'yourFeed' && status !== 'authenticated') {
+      setArticles([])
+      setArticlesCount(0)
       setLoading(false)
+      return
     }
-  }
 
-  const getTags = async () => {
+    setLoading(true)
+
+    try {
+      const params = {
+        limit: ARTICLES_LIMIT,
+        offset: (page - 1) * ARTICLES_LIMIT,
+      }
+      const response =
+        selectedTab === 'yourFeed'
+          ? await ArticleServices.GET_FEED_ARTICLES(params)
+          : await ArticleServices.GET_ALL_ARTICLES({
+              ...params,
+              ...(selectedTag ? { tag: selectedTag } : {}),
+            })
+
+      if (requestId !== articleRequestId.current) return
+
+      setArticles(response.data.articles)
+      setArticlesCount(response.data.articlesCount ?? response.data.articles.length)
+    } catch {
+      if (requestId !== articleRequestId.current) return
+
+      setArticles([])
+      setArticlesCount(0)
+      toast.danger(
+        selectedTab === 'yourFeed'
+          ? 'We cannot load your feed right now.'
+          : 'We cannot load the global feed right now.',
+      )
+    } finally {
+      if (requestId === articleRequestId.current) setLoading(false)
+    }
+  }, [page, selectedTab, selectedTag, status])
+
+  const getTags = useCallback(async () => {
     try {
       const response = await ArticleServices.GET_POPULAR_TAGS()
-      const data = response.data.tags
-      setPopularTag(data)
+      setPopularTags(response.data.tags)
     } catch {
-      toast.danger('we can not get tags right now')
+      toast.danger('We cannot load tags right now.')
+    }
+  }, [])
+
+  useEffect(() => {
+    void getArticles()
+  }, [getArticles])
+
+  useEffect(() => {
+    void getTags()
+  }, [getTags])
+
+  const handleFeedChange = (nextTab: string) => {
+    const nextFeed = nextTab as FeedTab
+    setSelectedTab(nextFeed)
+    setPage(1)
+
+    if (nextFeed === 'yourFeed') {
+      setSelectedTag(null)
     }
   }
 
-  useEffect(() => {
-    getGlobalArticle()
-    getTags()
-  }, [selectedTab])
-
-  if (loading) {
-    return <ArticlesLoadingPage selectedTab={selectedTab} setSelectedTab={setSelectedTab} />
+  const handleTagChange = (tag: string) => {
+    setSelectedTab('globalFeed')
+    setSelectedTag((currentTag) => (currentTag === tag ? null : tag))
+    setPage(1)
   }
+
+  const totalPages = Math.max(1, Math.ceil(articlesCount / ARTICLES_LIMIT))
+  const isFeedAuthLoading = selectedTab === 'yourFeed' && status === 'loading'
+
+  if (loading || isFeedAuthLoading) {
+    return <ArticlesLoadingPage selectedTab={selectedTab} setSelectedTab={handleFeedChange} />
+  }
+
   return (
-    <section className="container mx-auto px-4 mt-12">
-      <div className="flex gap-5 ">
-        <div className="flex-1 flex-col">
+    <section className="container mx-auto mt-12 px-4">
+      <div className="flex flex-col gap-8 lg:flex-row">
+        <div className="min-w-0 flex-1">
           <TabKit
             selectedTab={selectedTab}
-            setSelectedTab={setSelectedTab}
+            setSelectedTab={handleFeedChange}
             tabList={articleTabList}
           />
-          {selectedTab === 'globalFeed' &&
-            (globalArticle.length > 0 ? (
-              <ArticlesList articles={globalArticle} />
-            ) : (
-              <EmptyState
-                icon={<FileText />}
-                title="No articles found"
-                description="There are no articles available in the global feed."
-                action={{
-                  label: 'Create article',
-                  onPress: () => navigate('/editor'),
-                }}
-              />
-            ))}
 
-          {selectedTab === 'yourFeed' && (
+          {selectedTag ? (
+            <div className="mt-4 flex items-center gap-2">
+              <Typography type="body-sm" color="muted">
+                Filtered by tag:
+              </Typography>
+              <Button
+                size="sm"
+                variant="primary"
+                aria-pressed="true"
+                onPress={() => handleTagChange(selectedTag)}
+              >
+                <Tags size={12} />
+                {selectedTag}
+              </Button>
+            </div>
+          ) : null}
+
+          {articles.length > 0 ? (
+            <ArticlesList articles={articles} />
+          ) : selectedTab === 'yourFeed' && !isAuthenticated ? (
             <EmptyState
               icon={<FileText />}
-              title="No articles in your feed"
-              description="Create your first article and share your story."
+              title="Sign in to see your feed"
+              description="Follow authors to build a personalized stream of articles."
+              action={{ label: 'Sign in', onPress: () => navigate('/login') }}
+            />
+          ) : (
+            <EmptyState
+              icon={<FileText />}
+              title={selectedTab === 'yourFeed' ? 'No articles in your feed' : 'No articles found'}
+              description={
+                selectedTag
+                  ? `There are no articles tagged ${selectedTag}.`
+                  : selectedTab === 'yourFeed'
+                    ? 'Your Feed shows articles from authors you follow. Your own articles remain in Global Feed.'
+                    : 'There are no articles available in the global feed.'
+              }
               action={{
                 label: 'Create article',
                 onPress: () => navigate('/editor'),
               }}
             />
           )}
+
+          <ArticlePagination
+            page={page}
+            totalPages={totalPages}
+            articlesCount={articlesCount}
+            onPageChange={setPage}
+          />
         </div>
-        <div className="min-w-1/4 max-w-1/4">
-          <Typography>Popular Tag</Typography>
-          <div className="flex flex-wrap items-center gap-3 mt-5">
-            {popularTag.map((tag, index) => (
-              <Chip key={index + 1}>
+
+        <aside className="w-full shrink-0 lg:max-w-xs lg:flex-1">
+          <Typography>Popular tags</Typography>
+          <div className="mt-5 flex flex-wrap items-center gap-2">
+            {popularTags.map((tag) => (
+              <Button
+                key={tag}
+                size="sm"
+                variant={selectedTag === tag ? 'primary' : 'outline'}
+                aria-pressed={selectedTag === tag}
+                onPress={() => handleTagChange(tag)}
+              >
                 <Tags size={12} />
-                <Chip.Label>{tag}</Chip.Label>
-              </Chip>
+                {tag}
+              </Button>
             ))}
           </div>
-        </div>
+        </aside>
       </div>
     </section>
   )

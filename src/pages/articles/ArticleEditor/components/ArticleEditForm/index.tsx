@@ -16,6 +16,7 @@ import type { ArticleEditFormProps } from '../../types'
 export const ArticleEditForm: React.FC<ArticleEditFormProps> = ({
   values,
   errors,
+  isEditing,
   isSubmitting,
   tagInput,
   onFieldChange,
@@ -130,7 +131,13 @@ export const ArticleEditForm: React.FC<ArticleEditFormProps> = ({
           Cancel
         </Button>
         <Button type="submit" isPending={isSubmitting}>
-          {isSubmitting ? 'Publishing...' : 'Publish article'}
+          {isSubmitting
+            ? isEditing
+              ? 'Saving...'
+              : 'Publishing...'
+            : isEditing
+              ? 'Save changes'
+              : 'Publish article'}
         </Button>
       </Card.Footer>
     </form>

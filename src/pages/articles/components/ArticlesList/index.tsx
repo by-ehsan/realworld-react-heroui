@@ -2,12 +2,14 @@ import type { IArticle } from '@/api/services/articleServices/types'
 import { formatDate } from '@/utility/date'
 import { Button, Card, Chip } from '@heroui/react'
 import { Tags } from 'lucide-react'
-import { NavLink } from 'react-router-dom'
+import { NavLink, useNavigate } from 'react-router-dom'
 
 interface IProps {
   articles: IArticle[]
 }
 export const ArticlesList: React.FC<IProps> = ({ articles }) => {
+  const navigate = useNavigate()
+
   return (
     <>
       {articles &&
@@ -19,12 +21,21 @@ export const ArticlesList: React.FC<IProps> = ({ articles }) => {
                 className="absolute inset-0 z-10 block cursor-pointer"
                 aria-label={`View ${gArticle.author.username}'s profile`}
               >
-                <img
-                  alt={`${gArticle.author.username}-profileImage`}
-                  className="pointer-events-none h-full w-full scale-125 object-cover select-none"
-                  loading="lazy"
-                  src={gArticle.author.image}
-                />
+                {gArticle.author.image ? (
+                  <img
+                    alt={`${gArticle.author.username}-profileImage`}
+                    className="pointer-events-none h-full w-full scale-125 object-cover select-none"
+                    loading="lazy"
+                    src={gArticle.author.image}
+                  />
+                ) : (
+                  <div
+                    aria-hidden="true"
+                    className="flex h-full w-full items-center justify-center bg-accent/10 text-2xl font-semibold text-accent"
+                  >
+                    {gArticle.author.username.slice(0, 2).toUpperCase()}
+                  </div>
+                )}
               </NavLink>
             </div>
             <div className="flex flex-1 flex-col gap-3">
@@ -55,9 +66,12 @@ export const ArticlesList: React.FC<IProps> = ({ articles }) => {
                     ))}
                   </span>
                 </div>
-                <NavLink to={`/articles/${gArticle.slug}`}>
-                  <Button className="w-full sm:w-auto">Read More</Button>
-                </NavLink>
+                <Button
+                  className="w-full sm:w-auto"
+                  onPress={() => navigate(`/articles/${encodeURIComponent(gArticle.slug)}`)}
+                >
+                  Read More
+                </Button>
               </Card.Footer>
             </div>
           </Card>

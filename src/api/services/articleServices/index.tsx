@@ -9,21 +9,31 @@ import type {
   ICommentsData,
   ICommentsPostResponse,
   ICommentsResponse,
+  IArticleListParams,
   ITagResponse,
 } from './types'
 
 export const ArticleServices = {
-  GET_ALL_ARTICLES(): Promise<IAxiosResponse<IArticleResponse>> {
-    return axiosClient.get<IArticleResponse>(API_ROUTES.articles.root)
+  GET_ALL_ARTICLES(params?: IArticleListParams): Promise<IAxiosResponse<IArticleResponse>> {
+    return axiosClient.get<IArticleResponse>(API_ROUTES.articles.root, { params })
   },
-  GET_ARTICLES_BY_AUTHOR(username: string): Promise<IAxiosResponse<IArticleResponse>> {
+  GET_FEED_ARTICLES(params?: IArticleListParams): Promise<IAxiosResponse<IArticleResponse>> {
+    return axiosClient.get<IArticleResponse>(API_ROUTES.articles.feed, { params })
+  },
+  GET_ARTICLES_BY_AUTHOR(
+    username: string,
+    params?: IArticleListParams,
+  ): Promise<IAxiosResponse<IArticleResponse>> {
     return axiosClient.get<IArticleResponse>(API_ROUTES.articles.root, {
-      params: { author: username },
+      params: { ...params, author: username },
     })
   },
-  GET_ARTICLES_BY_FAVORITE(username: string): Promise<IAxiosResponse<IArticleResponse>> {
+  GET_ARTICLES_BY_FAVORITE(
+    username: string,
+    params?: IArticleListParams,
+  ): Promise<IAxiosResponse<IArticleResponse>> {
     return axiosClient.get<IArticleResponse>(API_ROUTES.articles.root, {
-      params: { favorited: username },
+      params: { ...params, favorited: username },
     })
   },
   GET_ARTICLES_DETAILS(slug: string): Promise<IAxiosResponse<IArticleDetailsResponse>> {
@@ -31,6 +41,15 @@ export const ArticleServices = {
   },
   CREATE_ARTICLE(data: ICreateArticleRequest): Promise<IAxiosResponse<IArticleActionResponse>> {
     return axiosClient.post<IArticleActionResponse>(API_ROUTES.articles.root, data)
+  },
+  UPDATE_ARTICLE(
+    slug: string,
+    data: ICreateArticleRequest,
+  ): Promise<IAxiosResponse<IArticleActionResponse>> {
+    return axiosClient.put<IArticleActionResponse>(API_ROUTES.articles.updateArticle(slug), data)
+  },
+  DELETE_ARTICLE(slug: string): Promise<IAxiosResponse<void>> {
+    return axiosClient.delete<void>(API_ROUTES.articles.deleteArticle(slug))
   },
   FAVORITE_ARTICLE(slug: string): Promise<IAxiosResponse<IArticleActionResponse>> {
     return axiosClient.post<IArticleActionResponse>(API_ROUTES.articles.favoriteArticle(slug))
@@ -49,5 +68,8 @@ export const ArticleServices = {
     data: ICommentsData,
   ): Promise<IAxiosResponse<ICommentsPostResponse>> {
     return axiosClient.post<ICommentsPostResponse>(API_ROUTES.articles.articleComments(slug), data)
+  },
+  DELETE_ARTICLE_COMMENT(slug: string, commentId: number): Promise<IAxiosResponse<void>> {
+    return axiosClient.delete<void>(API_ROUTES.articles.deleteArticleComment(slug, commentId))
   },
 }

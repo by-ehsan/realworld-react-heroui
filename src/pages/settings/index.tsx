@@ -13,6 +13,7 @@ import {
   toast,
   Typography,
 } from '@heroui/react'
+import { LogOut } from 'lucide-react'
 import { useCallback, useEffect, useState, type SubmitEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 
@@ -26,7 +27,7 @@ interface SettingsFormValues {
 
 export const SettingsPage: React.FC = () => {
   const navigate = useNavigate()
-  const { user, updateUser } = useAuth()
+  const { user, updateUser, logout } = useAuth()
   const [values, setValues] = useState<SettingsFormValues>({
     username: user?.username ?? '',
     email: user?.email ?? '',
@@ -214,6 +215,17 @@ export const SettingsPage: React.FC = () => {
           </Card.Content>
 
           <Card.Footer className="flex-col-reverse gap-3 mt-5 sm:flex-row sm:justify-end">
+            <Button
+              type="button"
+              variant="danger-soft"
+              onPress={() => {
+                logout()
+                navigate('/login', { replace: true })
+              }}
+            >
+              <LogOut />
+              Log out
+            </Button>
             <Button type="button" variant="tertiary" onPress={() => navigate(-1)}>
               Cancel
             </Button>

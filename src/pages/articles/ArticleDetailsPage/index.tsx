@@ -1,52 +1,46 @@
+import { ApiError } from '@/api/interceptor'
 import { ArticleServices } from '@/api/services/articleServices'
 import type {
   IArticleDetails,
   IComments,
   ICommentsData,
 } from '@/api/services/articleServices/types'
+import { EmptyState } from '@/components/kit/EmptyState'
 import { useAuth } from '@/features/auth/useAuth'
 import { NotFoundPage } from '@/pages/notFound'
-import { Button, Card, Chip, Link, Separator, TextArea, toast, Typography } from '@heroui/react'
-import { Tags } from 'lucide-react'
+import {
+  Button,
+  Card,
+  Chip,
+  Link,
+  Separator,
+  Spinner,
+  TextArea,
+  toast,
+  Typography,
+} from '@heroui/react'
+import { FileText, Tags } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import Markdown from 'react-markdown'
-import { useParams } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
 import { ArticleComments } from './components/ArticleComments'
 import { ArticleDetailsHeader } from './components/ArticleDetailsHeader'
 
 export const ArticleDetailsPage: React.FC = () => {
   const { slug } = useParams()
+  const navigate = useNavigate()
   const { user, isAuthenticated } = useAuth()
   const [articleDetails, setArticleDetails] = useState<IArticleDetails>()
   const [articleComments, setArticleComments] = useState<IComments[]>([])
   const [commentBody, setCommentBody] = useState('')
-
-  const getArticleDetails = async () => {
-    if (!slug) return
-    try {
-      const response = await ArticleServices.GET_ARTICLES_DETAILS(slug)
-      const data = response.data.article
-      setArticleDetails(data)
-    } catch {
-      toast.danger('we can not load article yet')
-    }
-  }
-
-  const getArticleComments = async () => {
-    if (!slug) return
-    try {
-      const response = await ArticleServices.GET_ARTICLE_COMMENTS(slug)
-      const data = response.data.comments
-      setArticleComments(data)
-    } catch {
-      toast.danger('we can not load comments yet')
-    }
-  }
+  const [isLoading, setIsLoading] = useState(true)
+  const [isPostingComment, setIsPostingComment] = useState(false)
+  const [articleLoadError, setArticleLoadError] = useState<'not-found' | 'unavailable' | null>(null)
 
   const handlePostComment = async () => {
     const body = commentBody.trim()
 
-    if (!body || !slug) return
+    if (!body || !slug || isPostingComment) return
 
     const commentData: ICommentsData = {
       comment: {
@@ -54,26 +48,95 @@ export const ArticleDetailsPage: React.FC = () => {
       },
     }
 
+    setIsPostingComment(true)
+
     try {
       const response = await ArticleServices.POST_ARTICLE_COMMENTS(slug, commentData)
       const createdComment = response.data.comment
 
       setArticleComments((state) => [...state, createdComment])
       setCommentBody('')
-      toast.success('your comment posted but we are in demo :)')
+      toast.success('Your comment was posted.')
     } catch {
       toast.danger('Unable to post your comment.')
+    } finally {
+      setIsPostingComment(false)
     }
   }
 
   useEffect(() => {
-    getArticleDetails()
-    getArticleComments()
-  }, [])
+    if (!slug) {
+      setArticleLoadError('not-found')
+      setIsLoading(false)
+      return
+    }
 
-  if (!articleDetails) {
-    return <NotFoundPage />
+    let isActive = true
+    setArticleDetails(undefined)
+    setArticleComments([])
+    setCommentBody('')
+    setArticleLoadError(null)
+    setIsLoading(true)
+
+    const loadArticle = async () => {
+      const [articleResult, commentsResult] = await Promise.allSettled([
+        ArticleServices.GET_ARTICLES_DETAILS(slug),
+        ArticleServices.GET_ARTICLE_COMMENTS(slug),
+      ])
+
+      if (!isActive) return
+
+      if (articleResult.status === 'fulfilled') {
+        setArticleDetails(articleResult.value.data.article)
+      } else {
+        const error = articleResult.reason
+        setArticleLoadError(error instanceof ApiError && error.status === 404 ? 'not-found' : 'unavailable')
+        toast.danger(error instanceof Error ? error.message : 'We cannot load this article right now.')
+      }
+
+      if (commentsResult.status === 'fulfilled') {
+        setArticleComments(commentsResult.value.data.comments)
+      } else {
+        toast.danger('We cannot load comments right now.')
+      }
+
+      setIsLoading(false)
+    }
+
+    void loadArticle()
+
+    return () => {
+      isActive = false
+    }
+  }, [slug])
+
+  if (isLoading) {
+    return (
+      <section className="container mx-auto mt-12 max-w-3xl px-4 pb-16">
+        <Card>
+          <Card.Content className="flex min-h-48 items-center justify-center gap-3">
+            <Spinner />
+            <Typography color="muted">Loading article...</Typography>
+          </Card.Content>
+        </Card>
+      </section>
+    )
   }
+
+  if (articleLoadError === 'unavailable') {
+    return (
+      <section className="container mx-auto mt-12 max-w-3xl px-4 pb-16">
+        <EmptyState
+          icon={<FileText />}
+          title="Unable to load this article"
+          description="The article could not be loaded. Please try again or return to the articles list."
+          action={{ label: 'Back to articles', onPress: () => navigate('/articles') }}
+        />
+      </section>
+    )
+  }
+
+  if (articleLoadError === 'not-found' || !articleDetails) return <NotFoundPage />
   return (
     <section>
       <div className="container mx-auto px-76 mt-12">
@@ -137,8 +200,12 @@ export const ArticleDetailsPage: React.FC = () => {
                       <Link.Icon />
                     </Link>
                   </div>
-                  <Button isDisabled={!commentBody.trim()} onPress={handlePostComment}>
-                    Post Comment
+                  <Button
+                    isDisabled={!commentBody.trim()}
+                    isPending={isPostingComment}
+                    onPress={handlePostComment}
+                  >
+                    {isPostingComment ? 'Posting...' : 'Post Comment'}
                   </Button>
                 </div>
               </Card.Footer>
@@ -155,7 +222,14 @@ export const ArticleDetailsPage: React.FC = () => {
             </Typography>
           </div>
         )}
-        <ArticleComments comments={articleComments} />
+        <ArticleComments
+          comments={articleComments}
+          slug={slug ?? ''}
+          currentUsername={user?.username}
+          onCommentDeleted={(commentId) =>
+            setArticleComments((state) => state.filter((comment) => comment.id !== commentId))
+          }
+        />
       </div>
     </section>
   )

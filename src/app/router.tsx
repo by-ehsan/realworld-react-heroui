@@ -26,7 +26,11 @@ export const router = createBrowserRouter([
           { index: true, element: <HomePage /> },
           { path: 'articles', element: <ArticlePage /> },
           { path: 'articles/:slug', element: <ArticleDetailsPage /> },
+          { path: 'article/:slug', element: <ArticleDetailsPage /> },
           { path: 'profiles/:username', element: <ProfilePage /> },
+          { path: 'profiles/:username/favorites', element: <ProfilePage /> },
+          { path: 'profile/:username', element: <ProfilePage /> },
+          { path: 'profile/:username/favorites', element: <ProfilePage /> },
         ],
       },
       {
@@ -37,7 +41,7 @@ export const router = createBrowserRouter([
             children: [
               { path: 'settings', element: <SettingsPage /> },
               { path: 'editor', element: <EditorPage /> },
-              //   { path: 'editor/:slug', element: <EditorPage /> },
+              { path: 'editor/:slug', element: <EditorPage /> },
             ],
           },
         ],

@@ -6,10 +6,15 @@ export const API_ROUTES = {
   },
   articles: {
     root: 'articles',
+    feed: 'articles/feed',
     tags: 'tags',
     articleDetails: (slug: string) => `articles/${slug}`,
+    updateArticle: (slug: string) => `articles/${slug}`,
+    deleteArticle: (slug: string) => `articles/${slug}`,
     favoriteArticle: (slug: string) => `articles/${slug}/favorite`,
     articleComments: (slug: string) => `articles/${slug}/comments`,
+    deleteArticleComment: (slug: string, commentId: number) =>
+      `articles/${slug}/comments/${commentId}`,
   },
   user: {
     root: 'user',

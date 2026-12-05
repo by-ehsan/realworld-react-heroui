@@ -1,7 +1,7 @@
 export interface IAuthor {
   username: string
   bio: string | null
-  image: string
+  image: string | null
   following?: boolean
 }
 
@@ -19,6 +19,15 @@ export interface IArticle {
 
 export interface IArticleResponse {
   articles: IArticle[]
+  articlesCount: number
+}
+
+export interface IArticleListParams {
+  tag?: string
+  author?: string
+  favorited?: string
+  limit?: number
+  offset?: number
 }
 
 export interface IArticleDetails extends IArticle {
